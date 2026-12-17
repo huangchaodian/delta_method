@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Method in Metric Analytics · 纯 JavaScript 复现</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="title">
+    <h1>Delta Method 复现</h1>
+    <p class="sub">Applying the Delta Method in Metric Analytics · Deng, Knoblich &amp; Lu, KDD 2018 · 纯 JavaScript，无依赖</p>
+  </div>
+  <div class="actions">
+    <label class="btn secondary file-btn">导入 CSV / TXT<input type="file" id="fileInput" accept=".csv,.txt,.tsv,text/csv,text/plain"></label>
+    <button class="btn secondary" id="btnExample">载入示例</button>
+    <button class="btn primary" id="btnSim">生成模拟数据</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="ratio">1. 百分比变化 <small>§2 Ratio</small></button>
+  <button class="tab" data-tab="cluster">2. 集群随机化 <small>§3 Cluster</small></button>
+  <button class="tab" data-tab="quantile">3. 分位数指标 <small>§4 Quantile</small></button>
+  <button class="tab" data-tab="missing">4. 缺失数据 / 被试内 <small>§5 Missing</small></button>
+</nav>
+
+<main class="layout">
+  <!-- ===================== 输入 ===================== -->
+  <section class="panel">
+    <h2><span class="step">1</span><span id="inputTitle">样本数据</span></h2>
+    <p class="hint" id="inputHint"></p>
+    <div id="inputBody"></div>
+    <div id="parseMsg" class="msg" hidden></div>
+
+    <h2><span class="step">2</span>参数</h2>
+    <div class="params">
+      <label class="field" id="fieldPaired" hidden>
+        <span>样本类型</span>
+        <select id="paired">
+          <option value="0">两组独立（A/B 测试，σxy = 0）</option>
+          <option value="1">配对样本（同一单元的前后两期）</option>
+        </select>
+      </label>
+      <label class="field" id="fieldP" hidden>
+        <span>分位数水平 p</span>
+        <input type="number" id="p" step="0.01" min="0.01" max="0.99" value="0.95">
+      </label>
+      <label class="field" id="fieldMode" hidden>
+        <span>分析类型</span>
+        <select id="mode">
+          <option value="tracking">跨期追踪：X̄<sub>t</sub> − X̄<sub>t−1</sub></option>
+          <option value="crossover">交叉设计：估计处理效应 Δ</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>置信水平</span>
+        <select id="alpha">
+          <option value="0.10">90%</option>
+          <option value="0.05" selected>95%</option>
+          <option value="0.01">99%</option>
+        </select>
+      </label>
+    </div>
+
+    <details class="sim" id="simPanel">
+      <summary>模拟数据生成器 <small id="simDesc"></small></summary>
+      <div class="sim-grid" id="simGrid"></div>
+      <div class="sim-foot">
+        <span class="theory" id="simTruth"></span>
+        <button class="btn" id="btnSim2">按论文的数据生成过程生成</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== 结果 ===================== -->
+  <section class="panel">
+    <div id="error" class="error" hidden></div>
+    <div id="empty" class="empty">在左侧粘贴或导入样本后自动计算</div>
+    <div id="results" hidden>
+      <div class="kpis" id="kpis"></div>
+      <h2>结果</h2>
+      <div class="table-wrap" id="tables"></div>
+      <details id="steps" class="help">
+        <summary>计算过程与公式 <small>把当前数据代入论文的公式，可逐行手工核对</small></summary>
+        <div class="help-body" id="stepsBody"></div>
+      </details>
+    </div>
+    <p class="foot small muted">论文：Deng, Knoblich, Lu. "Applying the Delta Method in Metric Analytics: A Practical Guide with Novel Ideas". KDD 2018.</p>
+  </section>
+</main>
+
+<script src="delta.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
